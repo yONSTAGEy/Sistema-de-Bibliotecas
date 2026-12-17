@@ -1,107 +1,205 @@
-# 📚 Sistema de Bibliotecas
+📚 Sistema de Bibliotecas
 
-Sistema de gerenciamento de biblioteca desenvolvido em C# e .NET, com foco na organização de livros, usuários e empréstimos. O projeto está sendo desenvolvido para praticar conceitos de programação orientada a objetos, acesso a dados, APIs REST e testes automatizados.
+Sistema de gerenciamento de biblioteca desenvolvido em C# e .NET 9, com funcionalidades para administração de livros, exemplares, usuários e empréstimos.
 
-## 🚀 Tecnologias utilizadas
+O projeto utiliza uma arquitetura dividida em aplicação principal, API REST, interface Web e testes automatizados, aplicando conceitos de programação orientada a objetos, persistência de dados, autenticação e desenvolvimento Web.
 
-- **C#** — linguagem de programação.
-- **.NET 9** — plataforma de desenvolvimento.
-- **Entity Framework Core** — mapeamento objeto-relacional (ORM).
-- **SQLite** — banco de dados.
-- **ASP.NET Core Web API** — criação de endpoints HTTP.
-- **Swagger** — documentação e exploração dos endpoints da API.
-- **xUnit** — testes automatizados.
+🚀 Tecnologias utilizadas
 
-## 📂 Estrutura do projeto
+C# — linguagem de programação.
 
-```text
+.NET 9 — plataforma de desenvolvimento.
+
+ASP.NET Core Web API — desenvolvimento da API REST.
+
+Razor Pages — desenvolvimento da interface Web.
+
+Entity Framework Core — mapeamento objeto-relacional (ORM).
+
+SQLite — banco de dados.
+
+ASP.NET Core Identity — gerenciamento de usuários e papéis.
+
+JWT (JSON Web Token) — autenticação da API.
+
+HTML, CSS, JavaScript e Bootstrap — desenvolvimento da interface.
+
+Swagger — documentação e exploração dos endpoints.
+
+xUnit — testes automatizados.
+
+Google Books API — consulta de informações bibliográficas.
+
+📂 Estrutura do projeto
+
 Projeto Biblioteca/
 ├── Sistema Biblioteca/
-│   ├── Data/
-│   ├── Helpers/
-│   ├── Migrations/
-│   ├── Models/
-│   ├── Service/
-│   ├── Program.cs
-│   └── Sistema Biblioteca.csproj
+│ ├── Data/
+│ ├── Helpers/
+│ ├── Migrations/
+│ ├── Models/
+│ ├── Service/
+│ ├── Program.cs
+│ └── Sistema Biblioteca.csproj
 │
 ├── SistemaBiblioteca.API/
-│   ├── DTOs/
-│   ├── Controllers/
-│   ├── Program.cs
-│   └── SistemaBiblioteca.API.csproj
+│ ├── Controllers/
+│ ├── DTOs/
+│ ├── Scripts/
+│ ├── Program.cs
+│ └── SistemaBiblioteca.API.csproj
+│
+├── SistemaBiblioteca.Web/
+│ ├── Pages/
+│ ├── Handlers/
+│ ├── wwwroot/
+│ ├── Program.cs
+│ └── SistemaBiblioteca.Web.csproj
 │
 ├── SistemaBiblioteca.Tests/
-│   ├── EmprestimoServiceTest.cs
-│   ├── LivroServiceTests.cs
-│   └── SistemaBiblioteca.Tests.csproj
+│ ├── EmprestimoServiceTests.cs
+│ ├── LivroServiceTests.cs
+│ ├── ...
+│ └── SistemaBiblioteca.Tests.csproj
 │
 ├── .gitignore
 └── README.md
-```
 
-### Descrição dos projetos
+Descrição dos projetos
 
-- **Sistema Biblioteca:** aplicação principal, com modelos, serviços, acesso ao banco de dados e regras de negócio.
-- **SistemaBiblioteca.API:** API REST para disponibilizar funcionalidades do sistema por meio de requisições HTTP.
-- **SistemaBiblioteca.Tests:** projeto de testes automatizados para verificar o comportamento dos serviços.
+Sistema Biblioteca: aplicação original e núcleo do sistema, contendo modelos, serviços, regras de negócio, acesso ao banco de dados e migrations.
 
-## ⚙️ Pré-requisitos
+SistemaBiblioteca.API: API REST responsável por disponibilizar as funcionalidades do sistema, autenticação, autorização e comunicação com o banco de dados.
+
+SistemaBiblioteca.Web: interface Web desenvolvida com Razor Pages, integrada à API por meio de requisições HTTP.
+
+SistemaBiblioteca.Tests: projeto de testes automatizados para validar regras de negócio e serviços.
+
+⚙️ Pré-requisitos
 
 Antes de executar o projeto, instale:
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Visual Studio Code](https://code.visualstudio.com/) ou Visual Studio.
+.NET 9 SDK
 
-## ▶️ Como executar
+Visual Studio Code ou Visual Studio.
 
-Abra um terminal na pasta raiz do projeto.
+Ferramenta Entity Framework Core CLI (dotnet-ef).
 
-### 1. Executar a aplicação principal
+Para instalar a ferramenta:
 
-```bash
-dotnet run --project "Sistema Biblioteca/Sistema Biblioteca.csproj"
-```
+dotnet tool install --global dotnet-ef
 
-### 2. Executar a API
+▶️ Como executar
 
-```bash
-dotnet run --project "SistemaBiblioteca.API/SistemaBiblioteca.API.csproj"
-```
+1. Clonar o repositório
 
-Em ambiente de desenvolvimento, a interface do Swagger pode ser utilizada para visualizar e testar os endpoints da API. O endereço exato depende das configurações de execução exibidas no terminal.
+git clone https://github.com/yONSTAGEy/Sistema-de-Bibliotecas.git
 
-### 3. Executar os testes
+Entre na pasta do projeto:
 
-```bash
-dotnet test "SistemaBiblioteca.Tests/SistemaBiblioteca.Tests.csproj"
-```
+cd Sistema-de-Bibliotecas
 
-## 🧩 Funcionalidades
+2. Restaurar as dependências
 
-O projeto contempla funcionalidades relacionadas a:
+dotnet restore
 
-- Cadastro e gerenciamento de livros.
-- Gerenciamento de usuários.
-- Registro e controle de empréstimos.
-- Cálculo de multas por atraso.
-- Persistência de dados com SQLite.
-- Disponibilização de funcionalidades por meio de uma API REST.
-- Testes automatizados dos serviços.
+3. Configurar os segredos
 
-## 📌 Objetivo
+A API utiliza .NET User Secrets para armazenar informações sensíveis, evitando que chaves e credenciais sejam publicadas no repositório.
 
-Este projeto faz parte do meu aprendizado em desenvolvimento de software com C# e .NET. O objetivo é evoluí-lo progressivamente, aprimorando a arquitetura, a qualidade do código, os testes e a experiência do usuário.
+Inicialize o armazenamento de segredos:
 
-## 🛠️ Próximas etapas
+dotnet user-secrets init --project SistemaBiblioteca.API
 
-- [ ] Revisar e ampliar os testes automatizados.
-- [ ] Melhorar a documentação dos endpoints.
-- [ ] Criar uma interface gráfica para o sistema.
-- [ ] Desenvolver uma versão com Razor Pages.
-- [ ] Recriar a interface utilizando Blazor.
-- [ ] Desenvolver uma versão utilizando React.
+Configure as seguintes informações:
 
----
+Jwt:Key
 
-**Desenvolvido por Vinicius** como projeto de estudo em C# e .NET.
+Jwt:Issuer
+
+Jwt:Audience
+
+GoogleBooks:ApiKey
+
+Exemplo:
+
+dotnet user-secrets set "Jwt:Key" "SUA_CHAVE_JWT" --project SistemaBiblioteca.API
+dotnet user-secrets set "Jwt:Issuer" "SEU_ISSUER" --project SistemaBiblioteca.API
+dotnet user-secrets set "Jwt:Audience" "SUA_AUDIENCE" --project SistemaBiblioteca.API
+dotnet user-secrets set "GoogleBooks:ApiKey" "SUA_CHAVE_GOOGLE_BOOKS" --project SistemaBiblioteca.API
+
+A chave JWT deve possuir pelo menos 32 bytes.
+
+4. Criar ou atualizar o banco de dados
+
+O projeto utiliza SQLite com Entity Framework Core.
+
+Por padrão, o banco de dados é armazenado em:
+
+Sistema Biblioteca/biblioteca.db
+
+Para aplicar as migrations e atualizar o banco:
+
+dotnet ef database update --project "Sistema Biblioteca" --startup-project SistemaBiblioteca.API
+
+5. Executar a API
+
+dotnet run --project SistemaBiblioteca.API
+
+A API utiliza HTTPS na porta 7031 na configuração local esperada pela aplicação Web.
+
+No ambiente de desenvolvimento, a documentação e os testes dos endpoints podem ser acessados pelo Swagger.
+
+6. Executar a aplicação Web
+
+Em outro terminal:
+
+dotnet run --project SistemaBiblioteca.Web
+
+A aplicação Web utiliza Razor Pages e se comunica com a API por meio de um HttpClient, com endereço-base configurado em https://localhost:7031/.
+
+🧩 Funcionalidades
+
+Cadastro, edição, consulta e remoção de livros.
+
+Integração com Google Books para consulta de informações bibliográficas.
+
+Gerenciamento de exemplares.
+
+Cadastro e gerenciamento de usuários.
+
+Autenticação com JWT e ASP.NET Core Identity.
+
+Controle de acesso por papéis: Administrador e Cliente.
+
+Solicitação e gerenciamento de empréstimos.
+
+Registro de devoluções.
+
+Cálculo de multas por atraso.
+
+Interface Web responsiva.
+
+Comunicação entre interface Web e API REST.
+
+🧪 Testes automatizados
+
+O projeto utiliza xUnit para validar regras de negócio e serviços.
+
+Para executar os testes:
+
+dotnet test
+
+Último resultado da execução:
+
+84 testes aprovados
+
+0 testes com falha
+
+📌 Objetivo
+
+Este projeto faz parte do meu desenvolvimento em programação e engenharia de software com C# e .NET.
+
+O objetivo é aplicar e aprofundar conhecimentos em programação orientada a objetos, APIs REST, persistência de dados, autenticação, testes automatizados e desenvolvimento Web, evoluindo continuamente a arquitetura e a qualidade da aplicação.
+
+Desenvolvido por Vinicius como projeto de estudo em C# e .NET.
