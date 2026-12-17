@@ -1,0 +1,171 @@
+@page
+@model SistemaBiblioteca.Web.Pages.LivrosModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@{
+    ViewData["Title"] = "Livros";
+}
+
+<div class="books-page">
+
+    <div class="books-header">
+        <div>
+            <h1>Catálogo de livros</h1>
+            <p>Consulte e gerencie os livros da biblioteca.</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-page="/Livros/Cadastrar"
+            asp-route-Pagina= "@Model.Pagina"
+            asp-route-Titulo = "@Model.Titulo"
+            asp-route-Autor = "@Model.Autor"
+            asp-route-Disponivel = "@Model.Disponivel"
+            class="save-button">
+            Cadastrar Livro</a>
+        }
+    </div>
+
+    <form method="get" class =  "books-toolbar">
+
+        <input asp-for="Titulo" type="search" placeholder="Pesquisar por Título..." />
+
+        <input asp-for="Autor" type="search" placeholder="Pesquisar por Autor..." />
+
+        <select asp-for= "Disponivel">
+            <option value = ""> Todas as situações</option>
+            <option value = "true"> Disponíveis</option>
+            <option value = "false"> Indisponíveis</option>
+        </select>
+
+        <button type="submit" class="search-button">Pesquisar</button>
+
+        <a href="/Livros" class="cancel-button">Limpar</a>
+
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Erro))
+    {
+        <div class = "error-message">
+            @Model.Erro
+        </div>
+    }
+
+    <div class="books-table-card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Ano</th>
+                        <th>Quantidade de exemplares</th>
+                        <th>Disponível</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Resultado.Livros.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                @(string.IsNullOrWhiteSpace(Model.Titulo) &&
+                                string.IsNullOrWhiteSpace(Model.Autor) &&
+                                !Model.Disponivel.HasValue
+                                ? "Nenhum livro cadastrado."
+                                : "Nenhum livro encontrado com os filtros informados.")
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                    @foreach (var livro in Model.Resultado.Livros)
+                        {
+                            <tr>
+                                <td>@livro.Titulo</td>
+
+                                <td>@string.Join(", ", livro.Autores.Select(a => a.Nome))</td>
+
+                                <td>@livro.Ano</td>
+
+                                <td>@livro.QuantidadeExemplares</td>
+
+                                <td>@livro.QuantidadeExemplaresDisponiveis</td>
+
+                                <td>
+                                    @if (livro.Disponivel)
+                                    {
+                                         <span class ="status-available">Disponível</span>
+                                    }
+                                    else
+                                    {
+                                        <span class ="status-unavailable">Indisponível</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <div class = "book-actions">
+                                            <a asp-page="/Livros/Editar" asp-route-id="@livro.ID"
+                                            asp-route-Pagina="@Model.Pagina"
+                                            asp-route-Titulo="@Model.Titulo"
+                                            asp-route-Autor="@Model.Autor"
+                                            asp-route-Disponivel="@Model.Disponivel"
+                                            class = "save-button">Editar</a>
+
+
+                                            <a asp-page="/Livros/Exemplares"
+                                            asp-route-livroID="@livro.ID" class = "cancel-button">
+                                            Gerenciar Exemplares</a>
+
+                                            <form method="post" asp-page-handler="Excluir" onsubmit="return confirm('Deseja realmente excluir este livro?');">
+                                                <input type="hidden" name = "livroID" value = "@livro.ID">
+
+                                                <input type="hidden" name = "Pagina" value = "@Model.Pagina">
+                                                <input type="hidden" name = "Titulo" value = "@Model.Titulo">
+                                                <input type="hidden" name = "Autor" value = "@Model.Autor">
+                                                <input type="hidden" name = "Disponivel" value = "@Model.Disponivel">
+
+                                                <button type="submit" class="cancel-button">Excluir</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else if (User.IsInRole("Cliente"))
+                                    {
+                                        @if (livro.Disponivel)
+                                        {
+                                            <a asp-page = "/Livros/Solicitar" asp-route-livroID = "@livro.ID" asp-route-titulo = "@livro.Titulo" class= "save-button">Solicitar empréstimo</a>
+                                        }
+                                        else
+                                        {
+                                            <span class = "status-unavailable">Indisponível</span>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Resultado.TotalPaginas > 1)
+        {
+            <div class = "books-pagination">
+                @if(Model.Resultado.PaginaAtual > 1)
+                {
+                    <a asp-page="/Livros" asp-route-Titulo="@Model.Titulo" asp-route-Autor="@Model.Autor" asp-route-Disponivel="@Model.Disponivel" asp-route-Pagina="@(Model.Resultado.PaginaAtual - 1)">Anterior</a>
+                }
+
+                <span> Pagina @Model.Resultado.PaginaAtual de @Model.Resultado.TotalPaginas</span>
+
+                @if(Model.Resultado.PaginaAtual < Model.Resultado.TotalPaginas)
+                {
+                    <a asp-page="/Livros" asp-route-Titulo="@Model.Titulo" asp-route-Autor="@Model.Autor" asp-route-Disponivel="@Model.Disponivel" asp-route-Pagina="@(Model.Resultado.PaginaAtual + 1)">Próxima</a>
+                }
+
+            </div>
+        }
+    </div>
+
+</div>

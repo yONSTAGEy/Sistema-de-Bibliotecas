@@ -1,0 +1,49 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@{
+    ViewData["Title"] = "Editar usuário";
+}
+
+<div class="book-form-page">
+    <div class="books-header">
+        <div>
+            <h1>Editar usuário</h1>
+            <p>Atualize as informações do usuário cadastrado.</p>
+        </div>
+    </div>
+
+    <div class="book-form-card">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" placeholder="Nome atual" />
+            </div>
+
+            <div class="form-group">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" placeholder="CPF atual" />
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" placeholder="E-mail atual" />
+            </div>
+
+            <div class="form-group">
+                <label for="perfil">Perfil de acesso</label>
+                <select id="perfil">
+                    <option value="">Selecione um perfil</option>
+                    <option value="admin">Administrador</option>
+                    <option value="cliente">Cliente</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/Usuarios" class="cancel-button">Cancelar</a>
+            <button type="button" class="save-button">
+                Salvar alterações
+            </button>
+        </div>
+    </div>
+</div>

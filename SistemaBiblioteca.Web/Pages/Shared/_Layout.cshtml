@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SistemaBiblioteca.Web</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SistemaBiblioteca.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class = "sidebar-header">
+                <h1>Sistema De Biblioteca</h1>
+
+                <button type = "button" class = "menu-close" id = "menuClose" aria-label = "Fechar menu">☰</button>
+            </div>
+            <nav>
+                <ul>
+                    @if (User.IsInRole("Admin"))
+                        {
+                            <li>
+                            <a asp-page="/Index">Dashboard</a>
+                            </li>
+
+                            <li>
+                            <a asp-page="/Livros">Livros</a>
+                            </li>
+
+                            <li>
+                            <a asp-page="/Emprestimos">Empréstimos</a>
+                            </li>
+
+                            <li>
+                            <a asp-page="/Usuarios">Usuários</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Cliente"))
+                        {
+
+                            <li>
+                            <a asp-page ="/Livros">Catálogo de livros</a>
+                            </li>
+
+                            <li>
+                            <a asp-page ="/MeusEmprestimos">Meus empréstimos</a>
+                            </li>
+
+                            <li>
+                            <a asp-page ="/Conta/MinhaConta">Minha conta</a>
+                            </li>
+
+                        }
+                    </ul>
+            </nav>
+            <div class="user-profile">
+                <span>
+                    @(
+                        User.Identity?.Name?.Substring(0, Math.Min(2, User.Identity.Name.Length)).ToUpper()
+                    )
+                </span>
+
+                <form method="post" asp-page="/Conta/Logout" class="logout-form">
+                    <button type="submit" class="logout-button">Sair</button>
+                </form>
+
+                <div>
+                    <strong>@User.Identity?.Name</strong>
+
+                    <small>@(User.IsInRole("Admin") ? "Administrador" : "Cliente")</small>
+                </div>
+            </div>
+        </aside>
+            <div class="main-content">
+        <header class="topbar">
+            <button type="button" class = "menu-toggle" id = "menuToggle" aria-label = "Abrir menu" aria-expanded="false">☰</button>
+
+            <div class = "page-info">
+                <h2>@ViewData["Title"]</h2>
+            </div>
+            <div class= "topbar-actions">
+                <span> Bem-vindo, @User.Identity?.Name</span>
+            </div>
+        </header>
+
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

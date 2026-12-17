@@ -49,7 +49,7 @@ namespace SistemaBiblioteca.API.Controllers
             {
                 Ano = livroDTO.Ano,
                 Autores = livroDTO.Autores
-                .Select(nome => new Autor {Nome = nome})
+                .Select(nome => new Autor { Nome = nome })
                 .ToList(),
                 Titulo = livroDTO.Titulo
             };
@@ -66,16 +66,44 @@ namespace SistemaBiblioteca.API.Controllers
             );
         }
 
+        [HttpPost("{livroID}/exemplares")]
+        [Authorize(Roles = "Admin")]
+        public ActionResult<Exemplar> AdicionarExemplar(int livroID)
+        {
+            var exemplar = _livroService.AdicionarExemplar(livroID);
+
+            if (exemplar == null)
+            {
+                return NotFound("Livro não encontrado");
+            }
+
+            return StatusCode(201, exemplar);
+        }
+
+        [HttpGet("{livroID}/exemplares")]
+        [Authorize(Roles = "Admin,Cliente")]
+        public ActionResult ListarExemplares(int livroID)
+        {
+            var exemplares = _livroService.ListarExemplares(livroID);
+
+            if (exemplares == null)
+            {
+                return NotFound("Livro não encontrado");
+            }
+
+            return Ok(exemplares);
+        }
+
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-        public ActionResult<Livro> AtualizarLivro(int id, LivroCriacaoDTO livroDTO)
+        public ActionResult<Livro> AtualizarLivro(int id, [FromBody] LivroCriacaoDTO livroDTO)
         {
             if (_livroService.BuscarPorId(id) == null)
             {
                 return NotFound("livro não encontrado");
             }
 
-            var livroAtualizado = _livroService.Update(id, livroDTO.Titulo, livroDTO.Autores.Select(nome => new Autor {Nome = nome }).ToList(), livroDTO.Ano);
+            var livroAtualizado = _livroService.Update(id, livroDTO.Titulo, livroDTO.Autores.Select(nome => new Autor { Nome = nome }).ToList(), livroDTO.Ano);
 
             if (livroAtualizado == false)
             {
@@ -100,7 +128,7 @@ namespace SistemaBiblioteca.API.Controllers
 
             if (LivroExcluido == false)
             {
-                return BadRequest("Não é possível excluir um livro que possui empréstimo.");
+                return Conflict("Não é possível excluir um livro que possui empréstimo.");
             }
 
             return NoContent();
@@ -108,11 +136,15 @@ namespace SistemaBiblioteca.API.Controllers
 
         [HttpGet("PesquisarGoogle")]
         [AllowAnonymous]
-        public async Task<IActionResult> PesquisrGoogle(string termo)
+        public async Task<IActionResult> PesquisarGoogle(string termo)
         {
+            if (string.IsNullOrWhiteSpace(termo))
+            {
+                return BadRequest("Informe um termo para pesquisar.");
+            }
             var Resultado = await _googleBooksService.PesquisarLivros(termo);
             return Ok(Resultado);
         }
     }
-    
+
 }

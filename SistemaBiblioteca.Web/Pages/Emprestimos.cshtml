@@ -1,0 +1,55 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@{
+    ViewData["Title"] = "Empréstimos";
+}
+
+<div class="loans-page">
+
+    <div class="loans-header">
+        <h1>Empréstimos</h1>
+        <p>Consulte e gerencie os empréstimos da biblioteca.</p>
+    </div>
+
+    <div class="loans-toolbar">
+        <input
+            type="search"
+            placeholder="Pesquisar por livro ou usuário..."
+            aria-label="Pesquisar empréstimos"
+        />
+
+        <select aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="ativo">Ativos</option>
+            <option value="devolvido">Devolvidos</option>
+            <option value="atrasado">Atrasados</option>
+        </select>
+
+        <a href="/Emprestimos/Cadastrar" class="save-button">Novo Empréstimo</a>
+    </div>
+
+    <div class="loans-table-card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Livro</th>
+                        <th>Usuário</th>
+                        <th>Data do empréstimo</th>
+                        <th>Devolução prevista</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Nenhum empréstimo encontrado.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

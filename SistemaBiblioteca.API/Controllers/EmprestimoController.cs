@@ -22,7 +22,7 @@ public class EmprestimoController : ControllerBase
     [HttpPost]
     [Authorize(Roles = "Cliente")]
 
-    public IActionResult SolicitarEmprestimo(int livroID)
+    public IActionResult SolicitarEmprestimo(int? exemplarID)
     {
         var usuarioID = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(usuarioID, out int usuarioId))
@@ -30,16 +30,9 @@ public class EmprestimoController : ControllerBase
             return Unauthorized();
         }
 
-        var VerificarLivro = _emprestimoService.BuscarLivro(livroID);
-        if (VerificarLivro == null)
-        {
-            return NotFound();
-        }
-
-
         var emprestimo = new Emprestimo
         {
-            LivroID = livroID,
+            ExemplarID = exemplarID,
             UsuarioID = usuarioId
         };
 
@@ -49,17 +42,21 @@ public class EmprestimoController : ControllerBase
         {
             return Ok();
         }
-        else if (sucesso == "Livro não encontrado")
+        else if(sucesso == "Exemplar não informado")
         {
-            return NotFound("Livro não encontrado");
+            return BadRequest("Exemplar não informado");
+        }
+        else if (sucesso == "Exemplar não encontrado")
+        {
+            return NotFound("Exemplar não encontrado");
         }
         else if (sucesso == "Usuário não encontrado")
         {
             return NotFound("Usuário não encontrado");
         }
-        else if (sucesso == "Livro indisponível")
+        else if (sucesso == "Exemplar indisponível")
         {
-            return Conflict("Livro indisponível");
+            return Conflict("Exemplar indisponível");
         }
         else
         {
@@ -131,6 +128,7 @@ public class EmprestimoController : ControllerBase
         var TransformarEmDTO = ListarEmprestimosAtrasados.Select(e => new LivrosEmprestadosAtrasadosDTO
         {
             ID =  e.ID,
+            ExemplarID = e.ExemplarID,
             LivroID =  e.LivroID,
             UsuarioID =  e.UsuarioID,
             DataDevolucaoPrevista =  e.DataDevolucaoPrevista,

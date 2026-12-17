@@ -1,0 +1,80 @@
+
+@page
+@model SistemaBiblioteca.Web.Pages.Livros.SolicitarModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
+
+@{
+    ViewData["Title"] = "Solicitar empréstimo";
+
+    var disponiveis = Model.Exemplares
+        .Where(e => e.Disponivel)
+        .ToList();
+}
+
+<div class="books-page">
+
+    <div class="books-header">
+        <div>
+            <h1>Solicitar empréstimo</h1>
+            <p>Livro: @Model.Titulo</p>
+        </div>
+
+        <a asp-page="/Livros" class="books-back-button">
+            Voltar ao catálogo
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Mensagem))
+    {
+        <p class="status-available">@Model.Mensagem</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Erro))
+    {
+        <p class="status-unavailable">@Model.Erro</p>
+    }
+
+    <div class="books-table-card">
+        <div class="table-container">
+
+            @if (disponiveis.Count == 0)
+            {
+                <p class="empty-state">
+                    Não existem exemplares disponíveis deste livro.
+                </p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Solicitar"
+                      asp-route-livroID="@Model.LivroID"
+                      asp-route-titulo="@Model.Titulo">
+
+                    <input type="hidden" asp-for="LivroID" />
+                    <input type="hidden" asp-for="Titulo" />
+
+                    <label asp-for="ExemplarID">
+                        Escolha o exemplar:
+                    </label>
+
+                    <select asp-for="ExemplarID" class="form-select">
+                        <option value="">Selecione uma cópia</option>
+
+                        @foreach (var exemplar in disponiveis)
+                        {
+                            <option value="@exemplar.ID">
+                                Exemplar #@exemplar.ID
+                            </option>
+                        }
+                    </select>
+
+                    <button type="submit" class="save-button">
+                        Confirmar empréstimo
+                    </button>
+
+                </form>
+            }
+
+        </div>
+    </div>
+
+</div>

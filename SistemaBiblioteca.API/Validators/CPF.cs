@@ -6,7 +6,7 @@ public static class CpfValidator
 {
     public static bool Valido(string cpf)
     {
-        if(cpf.Length != 11)
+        if(string.IsNullOrWhiteSpace(cpf) || cpf.Length != 11 || !cpf.All(char.IsDigit))
         {
             return false;
         }

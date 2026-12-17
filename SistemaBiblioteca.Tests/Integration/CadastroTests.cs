@@ -41,7 +41,7 @@ public class CadastroTests : IDisposable
             "/api/autenticacao/register",
             cadastro);
 
-        Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class CadastroTests : IDisposable
             "/api/autenticacao/register",
             cadastro);
 
-        Assert.Equal(HttpStatusCode.Created, primeiraResposta.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, primeiraResposta.StatusCode);
 
         // Segundo cadastro com o mesmo e-mail
         var segundaResposta = await _client.PostAsJsonAsync(

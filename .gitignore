@@ -7,12 +7,37 @@
 .vs/
 *.user
 *.suo
+*.cache
+
+# VS Code
+.vscode/
 
 # Configurações locais
 **/appsettings.Local.json
+.env
+.env.*
+!.env.example
+
+# User Secrets e credenciais
+secrets.json
 
 # Bancos SQLite locais
 **/Biblioteca.db
 **/biblioteca.db
 **/*.db-shm
 **/*.db-wal
+
+# Arquivos temporários
+*.log
+*.tmp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Backups de bancos de dados
+**/*backup*.db
+**/*-backup.db
+
+# Projetos locais do SQLiteStudio
+**/*.sqbpro

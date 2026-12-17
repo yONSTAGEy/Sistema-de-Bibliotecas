@@ -7,4 +7,5 @@ public class LivrosEmprestadosAtrasadosDTO
     public int UsuarioID {get; set;}
     public DateTime DataDevolucaoPrevista {get; set;}
     public decimal Multa {get; set;}
+    public int? ExemplarID {get; set;}
 }

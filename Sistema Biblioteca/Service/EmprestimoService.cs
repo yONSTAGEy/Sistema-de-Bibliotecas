@@ -1,5 +1,6 @@
 using Biblioteca.Data;
 using Biblioteca.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Biblioteca.Service;
 
@@ -16,6 +17,11 @@ public class EmprestimoService
         return _context.Livros.Find(id);
     }
 
+    public Exemplar? BuscarExemplar(int id)
+    {
+        return _context.Exemplares.Find(id);
+    }
+
     public Usuario? BuscarUsuario(int id)
     {
         return _context.Usuario.Find(id);
@@ -23,35 +29,58 @@ public class EmprestimoService
 
     public string Emprestimo(Emprestimo emprestimo)
     {
-        var BuscarLivroID = BuscarLivro(emprestimo.LivroID);
-        var BuscarUsuarioID = BuscarUsuario(emprestimo.UsuarioID);
-        if (BuscarLivroID == null)
+        if (!emprestimo.ExemplarID.HasValue)
         {
-            return "Livro não encontrado";
+            return "Exemplar não informado";
+        }
+        var exemplar = BuscarExemplar(emprestimo.ExemplarID.Value);
+        var BuscarUsuarioID = BuscarUsuario(emprestimo.UsuarioID);
+        if (exemplar == null)
+        {
+            return "Exemplar não encontrado";
         }
         else if (BuscarUsuarioID == null)
         {
             return "Usuário não encontrado";
         }
-        else if (_context.Emprestimo.Any(e => e.LivroID == emprestimo.LivroID && e.DataDevolucaoReal == null))
+        else if (_context.Emprestimo.Any(e => e.ExemplarID == exemplar.ID && e.DataDevolucaoReal == null))
         {
-            return "Livro indisponível";
+            return "Exemplar indisponível";
         }
         else
         {
             emprestimo.DataDevolucaoReal = null;
+            emprestimo.LivroID = exemplar.LivroID;
             emprestimo.DataEmprestimo = DateTime.Today;
             emprestimo.DataDevolucaoPrevista = emprestimo.DataEmprestimo.AddDays(7);
             _context.Emprestimo.Add(emprestimo);
-            _context.SaveChanges();
-            return "Empréstimo feito";
+
+            try
+            {
+                _context.SaveChanges();
+                return "Empréstimo feito";
+            }
+            catch (DbUpdateException)
+            {
+                _context.Entry(emprestimo).State = EntityState.Detached;
+
+                if(_context.Emprestimo.Any(e => e.ExemplarID == exemplar.ID && e.DataDevolucaoReal == null))
+                {
+                    return "Exemplar indisponível";
+                }
+                throw;
+            }
         }
 
     }
 
     public List<Emprestimo> ListarEmprestimo()
     {
-        return _context.Emprestimo.ToList();
+        return _context.Emprestimo
+        .Include(e => e.Exemplar)
+        .ThenInclude(exemplar => exemplar!.Livro)
+        .ThenInclude(livro => livro.Autores)
+        .ToList();
     }
 
     public string DevolverEmprestimo(int emprestimoID, int usuarioID)
@@ -77,14 +106,24 @@ public class EmprestimoService
 
     public List<Emprestimo> ListarEmprestimosUsuario(int usuarioID)
     {
-        return _context.Emprestimo.Where(e => e.UsuarioID == usuarioID).ToList();
+        return _context.Emprestimo
+        .Where(e => e.UsuarioID == usuarioID)
+        .Include(e => e.Exemplar)
+        .ThenInclude(exemplar => exemplar!.Livro)
+        .ThenInclude(livro => livro.Autores)
+        .ToList();
     }
 
     public List<Emprestimo> ListarEmprestimosAtrasadoAdmin()
     {
-        var Emprestimos = _context.Emprestimo.ToList();
+        var hoje = DateTime.Today;
 
-        return Emprestimos.Where(e => e.EstaAtrasado()).ToList();
+        return _context.Emprestimo
+        .Where(e => e.DataDevolucaoReal == null && e.DataDevolucaoPrevista < hoje)
+        .Include(e => e.Exemplar)
+        .ThenInclude(exemplar => exemplar!.Livro)
+        .ThenInclude(livro => livro.Autores)
+        .ToList();
     }
 
 

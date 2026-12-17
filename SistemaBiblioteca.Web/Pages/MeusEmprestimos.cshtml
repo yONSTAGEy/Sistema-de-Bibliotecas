@@ -1,0 +1,136 @@
+@page
+@model SistemaBiblioteca.Web.Pages.MeusEmprestimosModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cliente")]
+
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Meus empréstimos";
+}
+
+<div class="loans-page">
+
+    <div class="loans-header">
+        <h1>Meus empréstimos</h1>
+        <p>Acompanhe os livros que você retirou da biblioteca.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Mensagem))
+    {
+        <p class="status-available">@Model.Mensagem</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Erro))
+    {
+        <p class = "status-unavailable">@Model.Erro</p>
+    }
+
+    <div class="loans-table-card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Livro</th>
+                        <th>Exemplar</th>
+                        <th class = "status-column">Status</th>
+                        <th>Data do empréstimo</th>
+                        <th>Devolução prevista</th>
+                        <th>Devolução real</th>
+                        <th>Multa</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if(Model.Emprestimos.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                Você ainda não possui empréstimos.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var emprestimo in Model.Emprestimos)
+                        {
+                            <tr>
+                                <td>
+                                    @(emprestimo.Exemplar?.Livro?.Titulo ?? "Livro não identificado")
+                                </td>
+
+                                <td>
+                                    #@emprestimo.ExemplarID
+                                </td>
+
+                                <td class = "status-available">
+                                    @if (emprestimo.DataDevolucaoReal != null)
+                                    {
+                                        <span class = "status-available">Devolvido</span>
+                                    }
+                                    else if (emprestimo.EstaAtrasado())
+                                    {
+                                        <span class = "status-unavailable">Atrasado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class = "loan-status-active">Emprestado</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @emprestimo.DataEmprestimo.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @emprestimo.DataDevolucaoPrevista.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @(emprestimo.DataDevolucaoReal?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+
+                                <td>
+                                    @if(emprestimo.DataDevolucaoReal != null)
+                                    {
+                                        <span class = "status-available">Devolvido</span>
+                                    }
+                                    else if (emprestimo.EstaAtrasado())
+                                    {
+                                        <span class = "status-unavailable">Atrasado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class = "loan-status-active">Emprestado</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @(emprestimo.CalcularMulta()
+                                    .ToString("C", CultureInfo.CreateSpecificCulture("pt-BR")))
+                                </td>
+
+                                <td>
+                                    @if(emprestimo.DataDevolucaoReal == null)
+                                    {
+                                        <form method = "post" asp-page-handler="Devolver" onsubmit = "return confirm('Deseja realmente devolver este exemplar?');">
+
+                                            <input type = "hidden" name = "emprestimoID" value = "@emprestimo.ID" />
+
+                                            <button type = "submit" class = "save-button"> Devolver</button>
+                                         </form>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

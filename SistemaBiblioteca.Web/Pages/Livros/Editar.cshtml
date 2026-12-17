@@ -1,0 +1,56 @@
+@page
+@model SistemaBiblioteca.Web.Pages.Livros.EditarModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@{
+    ViewData["Title"] = "Editar livro";
+}
+
+<div class="book-form-page">
+    <div class="books-header">
+        <div>
+            <h1>Editar livro</h1>
+            <p>Atualize as informações do livro cadastrado.</p>
+        </div>
+    </div>
+
+    <div class="book-form-card">
+
+        <form method="post">
+            <input type="hidden" asp-for="ID" />
+            <input type="hidden" asp-for="Pagina" />
+            <input type="hidden" asp-for="Titulo" />
+            <input type="hidden" asp-for="Autor" />
+            <input type="hidden" asp-for="Disponivel" />
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="Livro.Titulo">Título</label>
+                    <input asp-for = "Livro.Titulo" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="AutoresTexto">Autor</label>
+                    <input asp-for="AutoresTexto" placeholder="Separe os autores por vírgula" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Livro.Ano">Ano de publicação</label>
+                    <input asp-for="Livro.Ano" type="number" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Erro))
+                {
+                    <p class = "text-danger">@Model.Erro</p>
+                }
+
+            <div class="form-actions">
+                <a asp-page="/Livros" class="cancel-button">Cancelar</a>
+
+                <button type="summit" class="save-button">
+                    Salvar alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

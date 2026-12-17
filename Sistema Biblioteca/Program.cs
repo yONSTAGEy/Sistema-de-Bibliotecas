@@ -1,4 +1,4 @@
-﻿using Biblioteca.Models;
+using Biblioteca.Models;
 using Biblioteca.Service;
 using Biblioteca.Helpers;
 using Biblioteca.Data;
@@ -68,7 +68,6 @@ namespace SistemaDeBiblioteca
                         CPF = CPFuCriado,
                         Email = EMAILuCriado
                     };
-                    usuarioService.AdicionarUsuario(usuario);
                 }
                 else if (op == 3)
                 {
@@ -143,7 +142,7 @@ namespace SistemaDeBiblioteca
                             Console.WriteLine("A quantidade precisa ser maior que 0");
                             quantidade = ConsoleHelper.LerInteiro("Quantos novos autores? ");
                         }
-                        
+
                         for(int i = 0; i < quantidade; i++)
                         {
                             Console.WriteLine("Qual o nome do autor? ");

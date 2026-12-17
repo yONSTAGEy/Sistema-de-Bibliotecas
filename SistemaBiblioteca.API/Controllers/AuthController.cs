@@ -6,6 +6,7 @@ using Biblioteca.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SistemaBiblioteca.API.DTOs;
 using SistemaBiblioteca.API.Validators;
@@ -34,13 +35,29 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register(
         CadastroRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.Nome) || request.Nome.Trim().Length < 3)
+        {
+            return BadRequest(new
+            {
+                mensagem = "Nome deve possuir pelo menos 3 caracteres."
+            });
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            return BadRequest(new
+            {
+                mensagem = "E-mail obrigatório."
+            });
+        }
+
         var email = request.Email.Trim();
         var cpf = new string(request.CPF.Where(char.IsDigit).ToArray());
-        if(cpf.Length != 11)
-        return BadRequest(new
-        {
-            mensagem = "CPF precisa ter 11 dígitos"
-        });
+        if (cpf.Length != 11)
+            return BadRequest(new
+            {
+                mensagem = "CPF precisa ter 11 dígitos"
+            });
 
         if (!CpfValidator.Valido(cpf))
         {
@@ -53,8 +70,8 @@ public class AuthController : ControllerBase
         if (await _userManager.FindByEmailAsync(email) is not null)
             return Conflict(new { mensagem = "E-mail já cadastrado." });
 
-        var usuarioExistente = _userManager.Users
-            .FirstOrDefault(u => u.CPF == cpf);
+        var usuarioExistente = await _userManager.Users
+            .FirstOrDefaultAsync(u => u.CPF == cpf);
 
         if (usuarioExistente is not null)
             return Conflict(new { mensagem = "CPF já cadastrado." });
@@ -89,7 +106,7 @@ public class AuthController : ControllerBase
             });
         }
 
-        return Created("", new
+        return Ok(new
         {
             mensagem = "Cadastro realizado com sucesso."
         });
@@ -99,6 +116,15 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> Login(LoginRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.Email) ||
+        string.IsNullOrWhiteSpace(request.Senha))
+        {
+            return BadRequest(new
+            {
+                mensagem = "E-mail e senha são obrigatórios."
+            });
+        }
+
         var usuario = await _userManager.FindByEmailAsync(
             request.Email.Trim());
 
@@ -112,8 +138,6 @@ public class AuthController : ControllerBase
             });
         }
 
-        var papeis = await _userManager.GetRolesAsync(usuario);
-
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
@@ -121,6 +145,8 @@ public class AuthController : ControllerBase
             new(ClaimTypes.Name, usuario.UserName ?? usuario.Email ?? ""),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        var papeis = await _userManager.GetRolesAsync(usuario);
 
         claims.AddRange(papeis.Select(
             papel => new Claim(ClaimTypes.Role, papel)));

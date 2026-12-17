@@ -1,0 +1,51 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<div class="users-page">
+
+    <div class="users-header">
+        <div>
+            <h1>Usuários</h1>
+            <p>Consulte e gerencie os usuários da biblioteca.</p>
+        </div>
+    </div>
+
+    <div class="users-toolbar">
+        <input
+            type="search"
+            placeholder="Pesquisar por nome ou CPF..."
+            aria-label="Pesquisar usuários"
+        />
+
+        <a href="/Usuarios/Cadastrar" class="save-button">
+            Cadastrar usuário
+        </a>
+    </div>
+
+    <div class="users-table-card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>E-mail</th>
+                        <th>Perfil</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            Nenhum usuário cadastrado.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

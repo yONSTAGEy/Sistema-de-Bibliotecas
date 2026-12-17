@@ -1,0 +1,94 @@
+@page
+@using System.Linq;
+@model SistemaBiblioteca.Web.Pages.Livros.ExemplaresModel
+@{
+    ViewData["Title"] = "Gerenciar Exemplares";
+
+    var totalExemplares = Model.Exemplares.Count;
+    var totalDisponiveis = Model.Exemplares.Count(e => e.Disponivel);
+    var emprestados = totalExemplares - totalDisponiveis;
+
+}
+
+<div class = "books-page">
+
+    <div class = "books-header">
+        <div>
+            <h1>Gerenciar Exemplares</h1>
+
+            <p>
+                Livro: @Model.Livro?.Titulo
+            </p>
+        </div>
+
+        <a asp-page = "/Livros" class = "books-back-button">Voltar ao catálogo</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Mensagem))
+    {
+        <p class = "status-available">@Model.Mensagem</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Erro))
+    {
+        <p class = "status-unavailable">@Model.Erro</p>
+    }
+
+    <div class = "exemplar-summary-card"> <span>Total de exemplares</span><strong>@totalExemplares</strong></div>
+
+    <div class = "exemplar-summary-card available-card"> <span>Disponíveis</span><strong>@totalDisponiveis</strong></div>
+
+    <div class = "exemplar-summary-card unavailable-card"> <span>Emprestados</span><strong>@emprestados</strong></div>
+
+    <form method="post" asp-page-handler="Adicionar" asp-route-livroId="@Model.LivroID" class = "books-toolbar">
+
+        <input type="hidden" name = "LivroID" value="@Model.LivroID" />
+
+        <button type="submit" class="save-button">Adicionar Exemplar</button>
+    </form>
+
+    <div class = "books-table-card">
+        <div class = "table-container">
+
+            <table>
+                <Thead>
+                    <tr>
+                        <th>Identificação</th>
+                        <th>Situação</th>
+                    </tr>
+                </Thead>
+
+                <tbody>
+                    @if(Model.Exemplares.Count == 0)
+                    {
+                        <tr>
+                            <td colspan = "2" class = "empty-state">
+                                Nenhum exemplar encontrado.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var exemplar in Model.Exemplares)
+                        {
+                            <tr>
+                                <td>#@exemplar.ID</td>
+
+                                <td>
+                                    @if(exemplar.Disponivel)
+                                    {
+                                        <span class = "status-available">Disponível</span>
+                                    }
+                                    else
+                                    {
+                                        <span class = "status-unavailable">Emprestado</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -12,37 +12,30 @@ public class UsuarioService
     {
         _context = context;
     }
-    
-    //CreateSystem.Net.Mail.MailAddress Email;
-    public bool AdicionarUsuario(Usuario usuario)
-    {
-        if (string.IsNullOrWhiteSpace(usuario.Nome) || !ValidarCPF(usuario.CPF) || string.IsNullOrWhiteSpace(usuario.Email))
-        {
-            return false;
-        }
-        _context.Usuario.Add(usuario);
-        _context.SaveChanges();
-        return true;
-    }
 
-    public bool ValidarEmail(string email)
+    public bool ValidarEmail(string? email)
     {
-        string Email = email;
-        //Rever isso depois, codigo RegEx, valida se o email é valido, mas não valida se o dominio existe
-        if(!Regex.IsMatch(Email, @"^[^@]+@[^@. ]+\.[^@. ]+$"))
-        {
+        if (string.IsNullOrWhiteSpace(email))
             return false;
-        }
-        return true;
+
+        //Rever isso depois, codigo RegEx, valida se o email é valido, mas não valida se o dominio existe
+        return Regex.IsMatch(email, @"^[^@]+@[^@. ]+\.[^@. ]+$"
+
+        );
     }
 
     public bool ValidarCPF(string cpf)
     {
-        string CPF = cpf.Replace(".", "").Replace("-", "");
-        if(CPF.All(c => c == CPF[0]) || CPF.Length != 11 || !CPF.All(char.IsDigit))
-        {
+        if (string.IsNullOrWhiteSpace(cpf))
             return false;
-        }
+
+        string CPF = cpf.Replace(".", "").Replace("-", "");
+
+        if (CPF.Length != 11 || !CPF.All(char.IsDigit))
+            return false;
+
+        if (CPF.All(c => c == CPF[0]))
+            return false;
 
         int soma = 0;
         int primeiroDigito;
@@ -58,14 +51,14 @@ public class UsuarioService
         if (resto < 2)
         {
             primeiroDigito = 0;
-            
+
         }
         else
         {
             primeiroDigito = 11 - resto;
         }
-         
-        if(primeiroDigito != (CPF[9] - '0'))
+
+        if (primeiroDigito != (CPF[9] - '0'))
         {
             return false;
         }
@@ -82,14 +75,14 @@ public class UsuarioService
         if (restoSegundo < 2)
         {
             segundoDigito = 0;
-            
+
         }
         else
         {
             segundoDigito = 11 - restoSegundo;
         }
 
-        if(segundoDigito != (CPF[10] - '0'))
+        if (segundoDigito != (CPF[10] - '0'))
         {
             return false;
         }
@@ -104,8 +97,7 @@ public class UsuarioService
     public List<Usuario> BuscarPorNome(string nome)
     {
         return _context.Usuario
-        .ToList()
-        .Where(u => u.Nome.Contains(nome, StringComparison.OrdinalIgnoreCase))
+        .Where(u => u.Nome.ToLower().Contains(nome.ToLower()))
         .ToList();
     }
 
@@ -113,29 +105,32 @@ public class UsuarioService
 
     {
         var UsuarioExistente = BuscarPorId(usuario.Id);
-        if (UsuarioExistente != null)
-        {
-        _context.Usuario.Update(usuario);
+        if (UsuarioExistente == null)
+            return false;
+
+        UsuarioExistente.Nome = usuario.Nome;
+        UsuarioExistente.CPF = usuario.CPF;
+
         _context.SaveChanges();
+
         return true;
-        }
-        return false;
+
     }
 
     public bool RemoverUsuario(int id)
     {
         var buscaUsuario = BuscarPorId(id);
-        if(_context.Emprestimo.Any(e => e.UsuarioID == id))
+        if (_context.Emprestimo.Any(e => e.UsuarioID == id))
         {
             return false;
         }
-        if(buscaUsuario != null)
+        if (buscaUsuario != null)
         {
-        _context.Usuario.Remove(buscaUsuario);
-        _context.SaveChanges();
-        return true;
+            _context.Usuario.Remove(buscaUsuario);
+            _context.SaveChanges();
+            return true;
         }
         return false;
-         
+
     }
 }

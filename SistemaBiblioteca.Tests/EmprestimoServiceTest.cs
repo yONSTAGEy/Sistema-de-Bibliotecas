@@ -47,6 +47,20 @@ public class EmprestimoServiceTests
         };
     }
 
+    private Exemplar CriarExemplar(AppDbContext context, Livro livro)
+    {
+        var exemplar = new Exemplar
+        {
+            LivroID = livro.ID,
+        };
+
+        context.Exemplares
+            .Add(exemplar);
+        context.SaveChanges();
+
+        return exemplar;
+    }
+
     private Usuario CriarUsuario(string nome, string email, string cpf)
     {
         return new Usuario
@@ -139,10 +153,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario.Id
+            UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID
         };
 
         var resultado = service.Emprestimo(emprestimo);
@@ -152,7 +169,7 @@ public class EmprestimoServiceTests
     }
 
     [Fact]
-    public void NaoDeveRealizarEmprestimoComLivroInexistente()
+    public void NaoDeveRealizarEmprestimoComExemplarInexistente()
     {
         using var connection = CriarConexao();
         using var context = CriarContexto(connection);
@@ -169,13 +186,13 @@ public class EmprestimoServiceTests
 
         var emprestimo = new Emprestimo
         {
-            LivroID = 999,
+            ExemplarID = 999,
             UsuarioID = usuario.Id
         };
 
         var resultado = service.Emprestimo(emprestimo);
 
-        Assert.Equal("Livro não encontrado", resultado);
+        Assert.Equal("Exemplar não encontrado", resultado);
         Assert.Empty(context.Emprestimo);
     }
 
@@ -191,10 +208,13 @@ public class EmprestimoServiceTests
         context.Livros.Add(livro);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = 999
+            UsuarioID = 999,
+            ExemplarID = exemplar.ID
         };
 
         var resultado = service.Emprestimo(emprestimo);
@@ -228,10 +248,13 @@ public class EmprestimoServiceTests
         context.Usuario.AddRange(usuario1, usuario2);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var primeiroEmprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario1.Id
+            UsuarioID = usuario1.Id,
+            ExemplarID = exemplar.ID
         };
 
         var primeiroResultado = service.Emprestimo(primeiroEmprestimo);
@@ -239,13 +262,14 @@ public class EmprestimoServiceTests
         var segundoEmprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario2.Id
+            UsuarioID = usuario2.Id,
+            ExemplarID = exemplar.ID
         };
 
         var segundoResultado = service.Emprestimo(segundoEmprestimo);
 
         Assert.Equal("Empréstimo feito", primeiroResultado);
-        Assert.Equal("Livro indisponível", segundoResultado);
+        Assert.Equal("Exemplar indisponível", segundoResultado);
         Assert.Single(context.Emprestimo);
     }
 
@@ -274,10 +298,13 @@ public class EmprestimoServiceTests
         context.Usuario.AddRange(usuario1, usuario2);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var primeiroEmprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario1.Id
+            UsuarioID = usuario1.Id,
+            ExemplarID = exemplar.ID
         };
 
         Assert.Equal(
@@ -295,7 +322,8 @@ public class EmprestimoServiceTests
         var segundoEmprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario2.Id
+            UsuarioID = usuario2.Id,
+            ExemplarID = exemplar.ID
         };
 
         var resultado = service.Emprestimo(segundoEmprestimo);
@@ -322,10 +350,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario.Id
+            UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID
         };
 
         service.Emprestimo(emprestimo);
@@ -351,10 +382,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario.Id
+            UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID
         };
 
         service.Emprestimo(emprestimo);
@@ -383,10 +417,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
             UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID,
             DataDevolucaoReal = DateTime.Now
         };
 
@@ -413,10 +450,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         context.Emprestimo.Add(new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario.Id
+            UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID
         });
 
         context.SaveChanges();
@@ -456,10 +496,13 @@ public class EmprestimoServiceTests
         context.Usuario.Add(usuario);
         context.SaveChanges();
 
+        var exemplar = CriarExemplar(context, livro);
+
         var emprestimo = new Emprestimo
         {
             LivroID = livro.ID,
-            UsuarioID = usuario.Id
+            UsuarioID = usuario.Id,
+            ExemplarID = exemplar.ID
         };
 
         service.Emprestimo(emprestimo);
@@ -471,4 +514,205 @@ public class EmprestimoServiceTests
 
         Assert.Equal("Devolução realizada", resultado);
     }
+
+    [Fact]
+public void NaoDeveRealizarEmprestimoSemExemplarInformado()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var emprestimo = new Emprestimo
+    {
+        UsuarioID = 1,
+        ExemplarID = null
+    };
+
+    var resultado = service.Emprestimo(emprestimo);
+
+    Assert.Equal("Exemplar não informado", resultado);
+    Assert.Empty(context.Emprestimo);
+}
+
+[Fact]
+public void NaoDeveDevolverEmprestimoInexistente()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var resultado = service.DevolverEmprestimo(999, 1);
+
+    Assert.Equal("Empréstimo não encontrado", resultado);
+}
+
+[Fact]
+public void NaoDeveDevolverEmprestimoDeOutroUsuario()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var livro = CriarLivro();
+
+    var usuario1 = CriarUsuario("João", "joao@gmail.com", "52998224725");
+    var usuario2 = CriarUsuario("Pedro", "pedro@gmail.com", "12345678909");
+
+    context.Livros.Add(livro);
+    context.Usuario.AddRange(usuario1, usuario2);
+    context.SaveChanges();
+
+    var exemplar = CriarExemplar(context, livro);
+
+    var emprestimo = new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario1.Id,
+        ExemplarID = exemplar.ID
+    };
+
+    service.Emprestimo(emprestimo);
+
+    var resultado = service.DevolverEmprestimo(
+        emprestimo.ID,
+        usuario2.Id
+    );
+
+    Assert.Equal("Empréstimo não pertence ao usuário", resultado);
+    Assert.Null(emprestimo.DataDevolucaoReal);
+}
+
+[Fact]
+public void NaoDeveDevolverEmprestimoJaDevolvido()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var livro = CriarLivro();
+    var usuario = CriarUsuario("João", "joao@gmail.com", "52998224725");
+
+    context.Livros.Add(livro);
+    context.Usuario.Add(usuario);
+    context.SaveChanges();
+
+    var exemplar = CriarExemplar(context, livro);
+
+    var emprestimo = new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario.Id,
+        ExemplarID = exemplar.ID
+    };
+
+    service.Emprestimo(emprestimo);
+
+    service.DevolverEmprestimo(emprestimo.ID, usuario.Id);
+
+    var resultado = service.DevolverEmprestimo(
+        emprestimo.ID,
+        usuario.Id
+    );
+
+    Assert.Equal("Livro já devolvido", resultado);
+}
+
+[Fact]
+public void DeveListarSomenteEmprestimosDoUsuario()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var livro = CriarLivro();
+
+    var usuario1 = CriarUsuario("João", "joao@gmail.com", "52998224725");
+    var usuario2 = CriarUsuario("Pedro", "pedro@gmail.com", "12345678909");
+
+    context.Livros.Add(livro);
+    context.Usuario.AddRange(usuario1, usuario2);
+    context.SaveChanges();
+
+    var exemplar1 = CriarExemplar(context, livro);
+    var exemplar2 = CriarExemplar(context, livro);
+
+    service.Emprestimo(new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario1.Id,
+        ExemplarID = exemplar1.ID
+    });
+
+    service.Emprestimo(new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario2.Id,
+        ExemplarID = exemplar2.ID
+    });
+
+    var resultado = service.ListarEmprestimosUsuario(usuario1.Id);
+
+    Assert.Single(resultado);
+    Assert.All(resultado, e => Assert.Equal(usuario1.Id, e.UsuarioID));
+}
+
+[Fact]
+public void DeveListarSomenteEmprestimosAtivosAtrasados()
+{
+    using var connection = CriarConexao();
+    using var context = CriarContexto(connection);
+    var service = new EmprestimoService(context);
+
+    var livro = CriarLivro();
+    var usuario = CriarUsuario("João", "joao@gmail.com", "52998224725");
+
+    context.Livros.Add(livro);
+    context.Usuario.Add(usuario);
+    context.SaveChanges();
+
+    var exemplar1 = CriarExemplar(context, livro);
+    var exemplar2 = CriarExemplar(context, livro);
+    var exemplar3 = CriarExemplar(context, livro);
+
+    var emprestimoAtrasado = new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario.Id,
+        ExemplarID = exemplar1.ID
+    };
+
+    var emprestimoNoPrazo = new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario.Id,
+        ExemplarID = exemplar2.ID
+    };
+
+    var emprestimoDevolvido = new Emprestimo
+    {
+        LivroID = livro.ID,
+        UsuarioID = usuario.Id,
+        ExemplarID = exemplar3.ID
+    };
+
+    service.Emprestimo(emprestimoAtrasado);
+    service.Emprestimo(emprestimoNoPrazo);
+    service.Emprestimo(emprestimoDevolvido);
+
+    emprestimoAtrasado.DataDevolucaoPrevista = DateTime.Today.AddDays(-3);
+
+    emprestimoNoPrazo.DataDevolucaoPrevista = DateTime.Today.AddDays(3);
+
+    emprestimoDevolvido.DataDevolucaoPrevista = DateTime.Today.AddDays(-5);
+    emprestimoDevolvido.DataDevolucaoReal = DateTime.Now;
+
+    context.SaveChanges();
+
+    var resultado = service.ListarEmprestimosAtrasadoAdmin();
+
+    Assert.Single(resultado);
+    Assert.Equal(emprestimoAtrasado.ID, resultado[0].ID);
+}
+
+
 }

@@ -11,6 +11,7 @@ namespace Biblioteca.Data
         public DbSet<Autor> Autores { get; set; }
         public DbSet<Usuario> Usuario { get; set; }
         public DbSet<Emprestimo> Emprestimo { get; set; }
+        public DbSet<Exemplar> Exemplares { get; set; }
 
         public AppDbContext()
         {
@@ -87,6 +88,28 @@ namespace Biblioteca.Data
             modelBuilder.Entity<Livro>()
             .HasMany(l => l.Autores)
             .WithMany(a => a.Livros);
+
+            modelBuilder.Entity<Exemplar>()
+            .HasOne(e => e.Livro)
+            .WithMany(l => l.Exemplares)
+            .HasForeignKey(e => e.LivroID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Emprestimo>()
+            .HasIndex(e => e.ExemplarID)
+            .IsUnique()
+            .HasDatabaseName("IX_Emprestimo_ExemplarID_Ativo")
+            .HasFilter("ExemplarID IS NOT NULL AND DataDevolucaoReal IS NULL");
+
+            modelBuilder.Entity<Emprestimo>()
+            .HasOne(e => e.Exemplar)
+            .WithMany()
+            .HasForeignKey(e => e.ExemplarID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Usuario>()
+            .HasIndex(u => u.CPF)
+            .IsUnique();
         }
     }
 }

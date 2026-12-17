@@ -5,6 +5,7 @@ namespace SistemaBiblioteca.API.DTOs;
 public class CadastroRequest
 {
     [Required]
+    [MinLength(3)]
     public string Nome { get; set; } = string.Empty;
 
     [Required]

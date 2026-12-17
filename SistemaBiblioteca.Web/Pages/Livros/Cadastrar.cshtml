@@ -1,0 +1,61 @@
+@page
+@model SistemaBiblioteca.Web.Pages.Livros.CadastrarModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@{
+    ViewData["Title"] = "Cadastrar livro";
+}
+
+<div class="book-form-page">
+    <div class="books-header">
+        <div>
+            <h1>Cadastrar livro</h1>
+            <p>Preencha as informações para adicionar um livro ao catálogo.</p>
+        </div>
+    </div>
+
+    <div class="book-form-card">
+        <form method="post">
+            <input type="hidden" asp-for="Pagina"/>
+            <input type="hidden" asp-for="Titulo"/>
+            <input type="hidden" asp-for="Autor"/>
+            <input type="hidden" asp-for="Disponivel"/>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label asp-for="Livro.Titulo">Título</label>
+                    <input asp-for="Livro.Titulo" type="text" id="titulo" placeholder="Nome do livro" />
+                    <span asp-validation-for="Livro.Titulo" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="AutoresTexto">Autores</label>
+                    <input asp-for = "AutoresTexto" type="text" placeholder="Separe os autores por vírgula" />
+                    <span asp-validation-for="AutoresTexto" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Livro.Ano">Ano de publicação</label>
+                    <input asp-for = "Livro.Ano" type="number" min= "1000" max="9999" placeholder="Ano" />
+                    <span asp-validation-for="Livro.Ano" class="text-danger"></span>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Erro))
+                {
+                    <p class = "text-danger">@Model.Erro</p>
+                }
+
+            <div class="form-actions">
+                <a asp-page="/Livros"
+                asp-route-Pagina = "@Model.Pagina"
+                asp-route-Pagina = "@Model.Titulo"
+                asp-route-Pagina = "@Model.Autor"
+                asp-route-Pagina = "@Model.Disponivel"
+                class="cancel-button">Cancelar</a>
+
+                <button type="submit" class="save-button">Cadastrar livro</button>
+            </div>
+        </form>
+    </div>
+</div>

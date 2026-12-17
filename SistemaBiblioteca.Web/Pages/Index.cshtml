@@ -1,0 +1,57 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Visão geral</h1>
+        <p>Bem-vindo ao Sistema de Biblioteca!</p>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Livros cadastrados</h3>
+            <span>0</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Empréstimos ativos</h3>
+            <span>0</span>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Usuários cadastrados</h3>
+            <span>0</span>
+        </div>
+    </div>
+
+    <section class="recent-loans">
+    <div class="section-header">
+        <h2>Empréstimos recentes</h2>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Livro</th>
+                    <th>Usuário</th>
+                    <th>Data do empréstimo</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                        Os empréstimos recentes aparecerão aqui.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
